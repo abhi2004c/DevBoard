@@ -4,4 +4,3 @@ dist/
 .env.local
 *.log
 .pgdata/
-topic-modelling-review/
