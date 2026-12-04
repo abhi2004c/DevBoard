@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { api, getToken, setToken, githubUrl, isDesktop } from './api.js';
 import Workspace from './Workspace.jsx';
+import ThemePicker from './ThemePicker.jsx';
 
 function Auth({ onAuth }) {
   const [mode, setMode] = useState('login');
@@ -22,7 +23,7 @@ function Auth({ onAuth }) {
 
   return (
     <form className="card auth" onSubmit={submit}>
-      <h1>DevBoard</h1>
+      <h1 className="brand"><span className="brand-mark">D</span>DevBoard</h1>
       <p className="muted">Real-time collaborative workspace for dev teams</p>
       {mode === 'register' && <input placeholder="Name" value={f.name} onChange={set('name')} required />}
       <input type="email" placeholder="Email" value={f.email} onChange={set('email')} required />
@@ -66,6 +67,7 @@ export default function App() {
   if (!ready) return null;
   if (!user) return (
     <>
+      <div className="auth-theme"><ThemePicker /></div>
       {(oauthError || deskErr) && <div className="error banner">{oauthError || deskErr}</div>}
       <Auth onAuth={setUser} />
     </>

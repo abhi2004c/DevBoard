@@ -101,13 +101,14 @@ export default function Board({ wid, pid, project, can, members, socket, setErr 
         {COLUMNS.map(([status, label]) => {
           const col = visible.filter((t) => t.status === status);
           return (
-            <section key={status} className="column" onDragOver={(e) => can('member') && e.preventDefault()} onDrop={(e) => can('member') && drop(e, status)}>
-              <h3>{label} <span className="count">{col.length}</span></h3>
+            <section key={status} data-status={status} className="column" onDragOver={(e) => can('member') && e.preventDefault()} onDrop={(e) => can('member') && drop(e, status)}>
+              <h3><i className="col-dot" />{label}<span className="count">{col.length}</span></h3>
               {col.map((t) => (
                 <div key={t.id} className={`task p-${t.priority}`} draggable={can('member')}
                   onDragStart={(e) => e.dataTransfer.setData('id', String(t.id))}
                   onClick={() => setEditing(t)}>
-                  <div><span className="muted">{project?.key}-{t.id}</span> {t.title}</div>
+                  <div className="task-key">{project?.key}-{t.id}</div>
+                  <div className="task-title">{t.title}</div>
                   {t.links?.length > 0 && (
                     <div className="meta">
                       {t.links.map((l, i) => (
@@ -119,9 +120,9 @@ export default function Board({ wid, pid, project, can, members, socket, setErr 
                     </div>
                   )}
                   <div className="meta">
-                    <span className="badge">{t.priority}</span>
+                    <span className={`badge pr pr-${t.priority}`}>{t.priority}</span>
                     {t.points != null && <span className="badge">{t.points} pts</span>}
-                    {t.assignee_name && <span className="muted">@{t.assignee_name}</span>}
+                    {t.assignee_name && <span className="avatar-initial xs" title={t.assignee_name}>{t.assignee_name[0].toUpperCase()}</span>}
                   </div>
                 </div>
               ))}

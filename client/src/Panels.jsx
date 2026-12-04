@@ -117,7 +117,10 @@ export function Members({ wid, role, can, members, user, setErr }) {
       )}
       {members.map((m) => (
         <div key={m.id} className="row member">
-          <span>{m.name} <span className="muted">{m.email}</span></span>
+          <span className="who">
+            <span className="avatar-initial">{m.name[0].toUpperCase()}</span>
+            <span>{m.name}<br /><span className="muted small">{m.email}</span></span>
+          </span>
           <span className="spacer" />
           {can('admin') && m.role !== 'owner' && m.id !== user.id ? (
             <>

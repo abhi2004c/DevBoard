@@ -57,7 +57,9 @@ export default function GitHub({ wid, pid, project, projects, can, socket, setEr
   async function importIssues() {
     try {
       const r = await api(`${base}/projects/${pid}/import-issues`, { method: 'POST' });
-      setMsg(`Imported ${r.imported} issue(s), skipped ${r.skipped} already imported.`);
+      const parts = [['new', r.created], ['updated', r.updated], ['closed', r.closed], ['reopened', r.reopened]].filter(([, n]) => n);
+      setMsg(parts.length ? `Synced issues: ${parts.map(([l, n]) => `${n} ${l}`).join(', ')}.` : 'Issues are already up to date.');
+      loadStatus();
     } catch (e) { setErr(e.message); }
   }
 
@@ -85,6 +87,16 @@ export default function GitHub({ wid, pid, project, projects, can, socket, setEr
 
       {msg && <div className="card">{msg}</div>}
 
+      {status.connected && !project && (
+        <div className="card">
+          <h3>Link a repository</h3>
+          <p className="muted">
+            A repository is linked to a <strong>project</strong>. This workspace has no project yet, so create one first
+            (the + next to "Projects" in the sidebar{can('admin') ? '' : ', which needs an admin'}), then come back to this tab to pick a repo.
+          </p>
+        </div>
+      )}
+
       {status.connected && project && (
         <div className="card">
           <h3>Repository for {project.key} · {project.name}</h3>
@@ -93,9 +105,14 @@ export default function GitHub({ wid, pid, project, projects, can, socket, setEr
               <div className="row">
                 <a href={`https://github.com/${linked.full_name}`} target="_blank" rel="noreferrer">{linked.full_name}</a>
                 <span className="spacer" />
-                {can('member') && <button onClick={importIssues}>Import open issues</button>}
+                {can('member') && <button className="ghost" onClick={importIssues} title="Normally not needed: issues sync automatically">Check now</button>}
                 {can('admin') && <button className="danger" onClick={unlink}>Unlink</button>}
               </div>
+              <p className="muted small">
+                Issues sync automatically: {linked.webhook ? "instantly through the GitHub webhook" : "every 30 seconds while this workspace is open, and right when you open it"}.
+                New and edited issues update their tasks, and closing an issue moves its task to Done.
+                {linked.last_synced_at && <> Last checked {new Date(linked.last_synced_at).toLocaleTimeString()}.</>}
+              </p>
               <p className="muted">
                 Mention a task key like <code>{project.key}-{'<id>'}</code> in a PR title, branch name or commit message to attach it
                 to the task. Opening a PR moves it to Review; merging moves it to Done.
