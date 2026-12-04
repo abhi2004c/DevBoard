@@ -110,3 +110,6 @@ CREATE TABLE IF NOT EXISTS task_links (
   state TEXT,
   UNIQUE (task_id, kind, ref)
 );
+
+-- Issue sync bookkeeping
+ALTER TABLE github_repos ADD COLUMN IF NOT EXISTS last_synced_at TIMESTAMPTZ;
